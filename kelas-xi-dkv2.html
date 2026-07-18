@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kelas XI DKV 2 - SMKN 1 Bandar Lampung</title>
+<style>
+  :root {
+    --green: #1f8a4c;
+    --green-dark: #14663a;
+    --yellow: #ffd400;
+    --ink: #1f2937;
+    --paper: #f6f8f5;
+    --white: #ffffff;
+    --shadow: 0 10px 30px rgba(20, 102, 58, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #eef5ee 0%, #dceadd 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color: var(--white);
+    padding: 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  header img {
+    width: 78px;
+    height: 78px;
+    object-fit: contain;
+    background: var(--white);
+    border-radius: 50%;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  header .titles h1 {
+    font-size: 1.35rem;
+    letter-spacing: 0.5px;
+  }
+  header .titles p {
+    font-size: 0.9rem;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+  header .titles .teacher {
+    display: inline-block;
+    margin-top: 6px;
+    background: var(--yellow);
+    color: var(--green-dark);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px auto;
+    flex-wrap: wrap;
+    padding: 0 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: var(--white);
+    color: var(--green-dark);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { transform: translateY(-2px); }
+  .tab-btn.active {
+    background: var(--green);
+    color: var(--white);
+  }
+
+  /* ---------- Layout ---------- */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .panel { display: none; animation: fadeIn 0.4s ease; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    color: var(--green-dark);
+    margin-bottom: 14px;
+    font-size: 1.15rem;
+    border-left: 5px solid var(--yellow);
+    padding-left: 10px;
+  }
+
+  /* ---------- Buttons & inputs ---------- */
+  button.action {
+    background: var(--green);
+    color: var(--white);
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button.action:hover { background: var(--green-dark); }
+  button.action:active { transform: scale(0.97); }
+  button.action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  button.ghost {
+    background: transparent;
+    color: var(--green-dark);
+    border: 2px solid var(--green);
+  }
+  button.ghost:hover { background: #eaf5ee; }
+
+  button.danger { background: #c0392b; }
+  button.danger:hover { background: #96271a; }
+
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #d7e3d9;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    margin-bottom: 10px;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- Picker display ---------- */
+  .picker-stage {
+    text-align: center;
+    padding: 30px 10px;
+    background: linear-gradient(135deg, #f0f9f2, #e2f0e5);
+    border-radius: 16px;
+    margin-bottom: 18px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .picker-name {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--green-dark);
+  }
+  .picker-name.spinning { color: #9aa79c; opacity: 0.7; }
+  .picker-name.winner {
+    animation: pop 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    color: var(--green);
+    text-shadow: 0 2px 0 var(--yellow);
+  }
+
+  /* ---------- Student list ---------- */
+  ul.list { list-style: none; }
+  ul.list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+    margin-bottom: 6px;
+  }
+  ul.list li span.num {
+    font-weight: 700;
+    color: var(--green);
+    margin-right: 8px;
+  }
+  .empty { color: #8a9a8c; font-style: italic; text-align: center; padding: 12px; }
+
+  /* ---------- Attendance ---------- */
+  .att-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .att-item .name { flex: 1; }
+  .status-group { display: flex; gap: 4px; }
+  .status-group button {
+    border: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #e2e8e3;
+    color: #556;
+  }
+  .status-group button.h.on { background: #1f8a4c; color:#fff; }
+  .status-group button.i.on { background: #e67e22; color:#fff; }
+  .status-group button.s.on { background: #2980b9; color:#fff; }
+  .status-group button.a.on { background: #c0392b; color:#fff; }
+
+  .summary {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .summary .pill {
+    background: var(--paper);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  /* ---------- Quiz ---------- */
+  .quiz-q { font-weight: 600; margin-bottom: 12px; font-size: 1.05rem; }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 2px solid #d7e3d9;
+    border-radius: 10px;
+    background: var(--white);
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--green); }
+  .quiz-opt.correct { background: #d6f2df; border-color: var(--green); }
+  .quiz-opt.wrong { background: #f7d9d5; border-color: #c0392b; }
+  .quiz-progress { font-size: 0.85rem; color: #6b7c6e; margin-bottom: 6px; }
+  .quiz-result { text-align: center; padding: 20px; }
+  .quiz-result .score {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--green);
+    animation: pop 0.6s ease;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: #6b7c6e;
+  }
+
+  /* ---------- Confetti ---------- */
+  .confetti {
+    position: fixed;
+    top: -10px;
+    width: 10px;
+    height: 14px;
+    opacity: 0.9;
+    z-index: 999;
+    pointer-events: none;
+    animation: fall linear forwards;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-17%20at%2015.21.50%20%282%29-cNPjGiwccKUSpOhgRLJOteoOfnqX1T.jpeg" alt="Logo SMK Negeri 1 Bandar Lampung" />
+  <div class="titles">
+    <h1>Kelas XI DKV 2</h1>
+    <p>SMK Negeri 1 Bandar Lampung</p>
+    <span class="teacher">Guru: Kiki Rizki Amelia, S.Kom., M.T.I.</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="picker">🎯 Pemilih Nama</button>
+  <button class="tab-btn" data-tab="absensi">📋 Absensi</button>
+  <button class="tab-btn" data-tab="kuis">❓ Kuis</button>
+  <button class="tab-btn" data-tab="siswa">👥 Data Siswa</button>
+</div>
+
+<main>
+
+  <!-- ============ PEMILIH NAMA ============ -->
+  <section class="panel active" id="picker">
+    <div class="card">
+      <h2>Pemilih Nama Acak</h2>
+      <div class="picker-stage">
+        <div class="picker-name" id="pickerName">Tekan tombol untuk memilih</div>
+      </div>
+      <div class="row">
+        <button class="action" id="spinBtn">🎲 Pilih Siswa</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
+          <input type="checkbox" id="noRepeat" /> Jangan ulangi yang sudah terpilih
+        </label>
+      </div>
+      <p style="margin-top:12px;font-size:0.85rem;color:#6b7c6e;" id="pickerInfo"></p>
+    </div>
+  </section>
+
+  <!-- ============ ABSENSI ============ -->
+  <section class="panel" id="absensi">
+    <div class="card">
+      <h2>Absensi Hari Ini</h2>
+      <div id="attList"></div>
+      <div class="summary" id="attSummary"></div>
+      <div class="row" style="margin-top:14px;">
+        <button class="action" id="markAllHadir">Tandai Semua Hadir</button>
+        <button class="ghost" id="resetAtt">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KUIS ============ -->
+  <section class="panel" id="kuis">
+    <div class="card">
+      <h2>Kuis Pengetahuan Umum</h2>
+      <div id="quizBody"></div>
+    </div>
+  </section>
+
+  <!-- ============ DATA SISWA ============ -->
+  <section class="panel" id="siswa">
+    <div class="card">
+      <h2>Tambah Siswa</h2>
+      <input type="text" id="newStudent" placeholder="Ketik nama siswa lalu Enter / Tambah" />
+      <div class="row">
+        <button class="action" id="addBtn">➕ Tambah</button>
+        <button class="ghost" id="bulkBtn">📄 Tambah Banyak</button>
+      </div>
+      <div id="bulkArea" style="display:none;margin-top:12px;">
+        <textarea id="bulkText" rows="6" placeholder="Satu nama per baris..."></textarea>
+        <button class="action" id="saveBulk">Simpan Semua</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Daftar Siswa (<span id="count">0</span>)</h2>
+      <ul class="list" id="studentList"></ul>
+      <button class="danger action" id="clearAll" style="margin-top:10px;">🗑️ Hapus Semua</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  &copy; XI DKV 2 &middot; SMK Negeri 1 Bandar Lampung &middot; Data tersimpan otomatis di perangkat ini
+</footer>
+
+<script>
+/* ================= STORAGE ================= */
+const KEY = "xidkv2_students";
+const ATT_KEY = "xidkv2_att";
+
+let students = load(KEY, [
+  "Ahmad Fauzi","Bella Safitri","Cindy Aulia","Dimas Prakoso","Elsa Ramadhani",
+  "Fajar Nugroho","Gita Lestari","Hendra Saputra","Intan Permata","Joko Susilo"
+]);
+let picked = []; // names already picked (no-repeat mode)
+
+function load(k, fallback) {
+  try {
+    const raw = localStorage.getItem(k);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function save(k, val) { localStorage.setItem(k, JSON.stringify(val)); }
+function saveStudents() { save(KEY, students); }
+
+/* ================= TABS ================= */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "absensi") renderAttendance();
+  });
+});
+
+/* ================= DATA SISWA ================= */
+const listEl = document.getElementById("studentList");
+const countEl = document.getElementById("count");
+const newInput = document.getElementById("newStudent");
+
+function renderStudents() {
+  listEl.innerHTML = "";
+  countEl.textContent = students.length;
+  if (students.length === 0) {
+    listEl.innerHTML = '<li class="empty">Belum ada siswa. Tambahkan di atas.</li>';
+    return;
+  }
+  students.forEach((name, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div><span class="num">${i + 1}.</span>${escapeHtml(name)}</div>`;
+    const del = document.createElement("button");
+    del.className = "danger action";
+    del.style.padding = "4px 12px";
+    del.textContent = "Hapus";
+    del.onclick = () => { students.splice(i, 1); saveStudents(); renderStudents(); };
+    li.appendChild(del);
+    listEl.appendChild(li);
+  });
+}
+
+function addStudent() {
+  const val = newInput.value.trim();
+  if (!val) return;
+  students.push(val);
+  saveStudents();
+  newInput.value = "";
+  renderStudents();
+}
+
+document.getElementById("addBtn").onclick = addStudent;
+newInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.nativeEvent?.isComposing) addStudent();
+});
+
+document.getElementById("bulkBtn").onclick = () => {
+  const a = document.getElementById("bulkArea");
+  a.style.display = a.style.display === "none" ? "block" : "none";
+};
+document.getElementById("saveBulk").onclick = () => {
+  const lines = document.getElementById("bulkText").value.split("\n").map(l => l.trim()).filter(Boolean);
+  students = students.concat(lines);
+  saveStudents();
+  document.getElementById("bulkText").value = "";
+  document.getElementById("bulkArea").style.display = "none";
+  renderStudents();
+};
+document.getElementById("clearAll").onclick = () => {
+  if (confirm("Hapus semua siswa?")) { students = []; saveStudents(); renderStudents(); }
+};
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+/* ================= PEMILIH NAMA ================= */
+const pickerName = document.getElementById("pickerName");
+const spinBtn = document.getElementById("spinBtn");
+const pickerInfo = document.getElementById("pickerInfo");
+
+spinBtn.onclick = () => {
+  const noRepeat = document.getElementById("noRepeat").checked;
+  let pool = noRepeat ? students.filter(s => !picked.includes(s)) : students;
+
+  if (students.length === 0) { pickerName.textContent = "Tambahkan siswa dulu!"; return; }
+  if (pool.length === 0) {
+    pickerName.textContent = "Semua sudah terpilih! 🎉";
+    pickerInfo.textContent = "Reset dengan mematikan opsi jangan ulangi.";
+    picked = [];
+    return;
+  }
+
+  spinBtn.disabled = true;
+  pickerName.classList.remove("winner");
+  pickerName.classList.add("spinning");
+
+  let ticks = 0;
+  const total = 20 + Math.floor(Math.random() * 10);
+  const interval = setInterval(() => {
+    pickerName.textContent = pool[Math.floor(Math.random() * pool.length)];
+    ticks++;
+    if (ticks >= total) {
+      clearInterval(interval);
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+      pickerName.textContent = winner;
+      pickerName.classList.remove("spinning");
+      pickerName.classList.add("winner");
+      if (noRepeat) picked.push(winner);
+      pickerInfo.textContent = noRepeat
+        ? `Sudah terpilih: ${picked.length} dari ${students.length}`
+        : "";
+      launchConfetti();
+      spinBtn.disabled = false;
+    }
+  }, 70);
+};
+
+/* ================= CONFETTI ================= */
+function launchConfetti() {
+  const colors = ["#1f8a4c","#ffd400","#e67e22","#2980b9","#c0392b"];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2 + Math.random() * 2) + "s";
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+/* ================= ABSENSI ================= */
+const STATUSES = { h: "Hadir", i: "Izin", s: "Sakit", a: "Alpa" };
+
+function getAtt() { return load(ATT_KEY, {}); }
+function setAtt(a) { save(ATT_KEY, a); }
+
+function renderAttendance() {
+  const wrap = document.getElementById("attList");
+  const att = getAtt();
+  wrap.innerHTML = "";
+  if (students.length === 0) { wrap.innerHTML = '<p class="empty">Belum ada siswa.</p>'; document.getElementById("attSummary").innerHTML=""; return; }
+
+  students.forEach(name => {
+    const cur = att[name] || "";
+    const item = document.createElement("div");
+    item.className = "att-item";
+    item.innerHTML = `<span class="name">${escapeHtml(name)}</span>`;
+    const group = document.createElement("div");
+    group.className = "status-group";
+    Object.keys(STATUSES).forEach(code => {
+      const b = document.createElement("button");
+      b.className = code + (cur === code ? " on" : "");
+      b.textContent = STATUSES[code][0];
+      b.title = STATUSES[code];
+      b.onclick = () => {
+        const a = getAtt();
+        a[name] = code;
+        setAtt(a);
+        renderAttendance();
+      };
+      group.appendChild(b);
+    });
+    item.appendChild(group);
+    wrap.appendChild(item);
+  });
+  renderSummary();
+}
+
+function renderSummary() {
+  const att = getAtt();
+  const counts = { h:0, i:0, s:0, a:0 };
+  students.forEach(n => { if (att[n]) counts[att[n]]++; });
+  document.getElementById("attSummary").innerHTML =
+    `<span class="pill">✅ Hadir: ${counts.h}</span>
+     <span class="pill">🟠 Izin: ${counts.i}</span>
+     <span class="pill">🔵 Sakit: ${counts.s}</span>
+     <span class="pill">🔴 Alpa: ${counts.a}</span>`;
+}
+
+document.getElementById("markAllHadir").onclick = () => {
+  const a = {};
+  students.forEach(n => a[n] = "h");
+  setAtt(a);
+  renderAttendance();
+};
+document.getElementById("resetAtt").onclick = () => { setAtt({}); renderAttendance(); };
+
+/* ================= KUIS ================= */
+const QUIZ = [
+  { q: "Apa kepanjangan dari DKV?", opts: ["Desain Komunikasi Visual","Desain Karya Vektor","Digital Kreatif Visual","Desain Kreatif Video"], ans: 0 },
+  { q: "Software desain grafis berbasis vektor adalah?", opts: ["Adobe Photoshop","CorelDRAW","Microsoft Word","VLC Player"], ans: 1 },
+  { q: "Model warna untuk media cetak adalah?", opts: ["RGB","HEX","CMYK","HSL"], ans: 2 },
+  { q: "Format gambar yang mendukung transparansi adalah?", opts: ["JPG","BMP","PNG","TXT"], ans: 2 },
+  { q: "Prinsip desain yang mengatur keseimbangan disebut?", opts: ["Balance","Font","Pixel","Layer"], ans: 0 }
+];
+
+let qIndex = 0, score = 0;
+const quizBody = document.getElementById("quizBody");
+
+function renderQuiz() {
+  if (qIndex >= QUIZ.length) { renderQuizResult(); return; }
+  const item = QUIZ[qIndex];
+  quizBody.innerHTML = `
+    <p class="quiz-progress">Soal ${qIndex + 1} dari ${QUIZ.length} &middot; Skor: ${score}</p>
+    <p class="quiz-q">${escapeHtml(item.q)}</p>
+    <div id="opts"></div>`;
+  const optsEl = document.getElementById("opts");
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.textContent = opt;
+    b.onclick = () => answer(b, i, item.ans, optsEl);
+    optsEl.appendChild(b);
+  });
+}
+
+function answer(btn, chosen, correct, optsEl) {
+  [...optsEl.children].forEach(c => c.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add("correct");
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    optsEl.children[correct].classList.add("correct");
+  }
+  setTimeout(() => { qIndex++; renderQuiz(); }, 900);
+}
+
+function renderQuizResult() {
+  const percent = Math.round((score / QUIZ.length) * 100);
+  quizBody.innerHTML = `
+    <div class="quiz-result">
+      <div class="score">${score}/${QUIZ.length}</div>
+      <p style="margin:10px 0;font-weight:600;">Nilai: ${percent}</p>
+      <p>${percent >= 80 ? "Luar biasa! 🎉" : percent >= 60 ? "Bagus, tingkatkan lagi! 👍" : "Ayo belajar lagi! 💪"}</p>
+      <button class="action" style="margin-top:16px;" id="retry">Ulangi Kuis</button>
+    </div>`;
+  if (percent >= 80) launchConfetti();
+  document.getElementById("retry").onclick = () => { qIndex = 0; score = 0; renderQuiz(); };
+}
+
+/* ================= INIT ================= */
+renderStudents();
+renderQuiz();
+</script>
+</body>
+</html>
